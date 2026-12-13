@@ -1,0 +1,14 @@
+# Values only. This starter creates one VM and one bucket in AWS.
+# See examples/full.yaml for every option.
+project: demo
+
+aws:
+  region: ap-south-1
+  buckets:
+    assets: {}
+  vms:
+    web:
+      size: t3.micro
+      public_ports: []
+      connect:
+        buckets.assets: true

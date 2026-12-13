@@ -1,0 +1,77 @@
+# Full example: every section. Replace the IDs and keys. Copy only what you need: it costs money.
+project: demo
+
+aws:
+  region: ap-south-1
+  buckets:    { assets: { versioning: true } }
+  queues:     { jobs: {} }
+  topics:     { news: { queues: [jobs] } }
+  tables:     { sessions: { hash_key: id } }
+  secrets:    { apikey: {} }
+  registries: { images: {} }
+  databases:  { appdb: { engine: postgres, size: db.t4g.micro } }
+  caches:     { redis: { size: cache.t4g.micro } }
+  vms:
+    web:
+      size: t3.micro
+      public_ports: [443]
+      buckets: [assets]
+      queues: [jobs]
+      topics: [news]
+      tables: [sessions]
+      secrets: [apikey]
+      registries: [images]
+      # Same thing as switches: true = attach, false = do not attach
+      connect:
+        databases.appdb: true
+        caches.redis: true
+  containers:
+    api: { image: "public.ecr.aws/nginx/nginx:stable", port: 80, public: true, databases: [appdb], caches: [redis], secrets: [apikey] }
+  functions:
+    hello: { source: functions/hello, buckets: [assets], queues: [jobs], topics: [news] }
+  apis:           { public: { function: hello } }
+  load_balancers: { front: { vms: [web] } }
+  static_sites:   { docs: {} }
+  # Costly. Remove "#" to enable:
+  # kubernetes:     { main: { size: t3.medium, nodes: 2 } }
+
+azure:
+  subscription_id: "00000000-0000-0000-0000-000000000000"
+  region: centralindia
+  ssh_public_key: "ssh-rsa AAAA..."
+  buckets:    { files: {} }
+  queues:     { tasks: {} }
+  secrets:    { vault: {} }
+  registries: { images: {} }
+  tables:     { items: {} }
+  databases:  { db: { size: B_Standard_B1ms } }
+  caches:     { redis: {} }
+  vms:
+    api: { size: Standard_B2s_v2, public_ports: [80], buckets: [files], queues: [tasks], databases: [db], secrets: [vault], registries: [images] }
+  containers:
+    web: { image: "mcr.microsoft.com/k8se/quickstart:latest", public: true, buckets: [files], secrets: [vault] }
+  # kubernetes: { main: { nodes: 2 } }   # costly
+
+gcp:
+  project_id: my-gcp-project
+  region: asia-south1
+  buckets:    { media: {} }
+  queues:     { events: {} }
+  secrets:    { apikey: {} }
+  registries: { images: {} }
+  tables:     { items: {} }
+  databases:  { db: { size: db-f1-micro } }
+  caches:     { redis: { size_gb: 1 } }
+  vms:
+    worker: { size: e2-micro, public_ports: [80], buckets: [media], queues: [events], databases: [db], secrets: [apikey], registries: [images] }
+  containers:
+    web: { image: "us-docker.pkg.dev/cloudrun/container/hello", public: true, buckets: [media], secrets: [apikey] }
+  # kubernetes: { main: { nodes: 2 } }   # costly
+
+oci:
+  compartment_id: "ocid1.compartment.oc1..xxxx"
+  region: ap-mumbai-1
+  ssh_public_key: "ssh-rsa AAAA..."
+  buckets: { files: {} }
+  vms:
+    app: { ocpus: 1, memory_gb: 8, public_ports: [80] }
