@@ -1,0 +1,42 @@
+# Real-world scenario: Containerized backend + worker VM on Azure
+# Replace subscription_id and ssh_public_key before running ./run.sh plan.
+
+project: billing
+
+azure:
+  subscription_id: "00000000-0000-0000-0000-000000000000"
+  region: centralindia
+  ssh_public_key: "ssh-rsa AAAA..."
+  buckets:
+    exports: {}
+  queues:
+    jobs: {}
+  secrets:
+    vault: {}
+  registries:
+    images: {}
+  tables:
+    audit: {}
+  databases:
+    ledger:
+      size: B_Standard_B1ms
+  containers:
+    api:
+      image: "mcr.microsoft.com/k8se/quickstart:latest"
+      port: 80
+      public: true
+      connect:
+        buckets.exports: true
+        queues.jobs: true
+        secrets.vault: true
+        registries.images: true
+        tables.audit: true
+  vms:
+    worker:
+      size: Standard_B2s_v2
+      public_ports: []
+      connect:
+        buckets.exports: true
+        queues.jobs: true
+        secrets.vault: true
+        databases.ledger: true

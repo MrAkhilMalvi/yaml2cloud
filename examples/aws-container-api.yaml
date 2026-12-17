@@ -1,0 +1,42 @@
+# Real-world scenario: Containerized REST/GraphQL API on AWS (ECS Fargate)
+# Public container service with custom CPU/memory, env vars, database, cache, secrets, and private image registry.
+# Copy to infra.yaml and run: ./run.sh plan
+
+project: shopapi
+
+aws:
+  region: us-east-1
+  registries:
+    api: {}
+  secrets:
+    jwt: {}
+    stripe: {}
+  databases:
+    orders:
+      engine: postgres
+      size: db.t4g.micro
+      storage_gb: 30
+  caches:
+    ratelimit:
+      size: cache.t4g.micro
+  buckets:
+    invoices:
+      versioning: true
+  containers:
+    api:
+      image: "public.ecr.aws/nginx/nginx:stable"
+      port: 8080
+      public: true
+      cpu: 512
+      memory: 1024
+      desired: 2
+      environment:
+        NODE_ENV: production
+        LOG_LEVEL: info
+      connect:
+        registries.api: true
+        secrets.jwt: true
+        secrets.stripe: true
+        databases.orders: true
+        caches.ratelimit: true
+        buckets.invoices: true

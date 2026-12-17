@@ -1,0 +1,38 @@
+# Real-world scenario: Serverless HTTP API and asynchronous job pipeline on AWS
+# API Gateway -> Lambda function -> DynamoDB table + SQS queue + SNS topic + S3 bucket.
+# Uses the sample handler in functions/hello. Copy to infra.yaml and run: ./run.sh plan
+
+project: eventsvc
+
+aws:
+  region: ap-south-1
+  buckets:
+    ingest:
+      versioning: true
+  tables:
+    events:
+      hash_key: event_id
+  queues:
+    workers:
+      retention_seconds: 604800
+  topics:
+    notifications:
+      queues: [workers]
+  secrets:
+    webhook_key: {}
+  functions:
+    ingest_api:
+      source: functions/hello
+      handler: index.handler
+      runtime: python3.13
+      environment:
+        ENV: staging
+      connect:
+        buckets.ingest: true
+        tables.events: true
+        queues.workers: true
+        topics.notifications: true
+        secrets.webhook_key: true
+  apis:
+    public:
+      function: ingest_api

@@ -1,0 +1,22 @@
+# Real-world scenario: Managed Kubernetes cluster (EKS) with image registry, RDS PostgreSQL, and S3 artifacts on AWS
+# Note: EKS clusters incur hourly control-plane and node charges. Destroy promptly after testing.
+# Copy to infra.yaml and run: ./run.sh plan
+
+project: k8splatform
+
+aws:
+  region: ap-south-1
+  registries:
+    apps: {}
+  buckets:
+    artifacts:
+      versioning: true
+  databases:
+    shared:
+      engine: postgres
+      size: db.t4g.micro
+      storage_gb: 20
+  kubernetes:
+    main:
+      size: t3.medium
+      nodes: 2

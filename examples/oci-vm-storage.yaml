@@ -1,0 +1,17 @@
+# Real-world scenario: Oracle Cloud Infrastructure (OCI) compute VM + Object Storage bucket
+# Replace compartment_id and ssh_public_key before running ./run.sh plan.
+
+project: ocistarter
+
+oci:
+  compartment_id: "ocid1.compartment.oc1..xxxx"
+  region: ap-mumbai-1
+  ssh_public_key: "ssh-rsa AAAA..."
+  buckets:
+    backups: {}
+  vms:
+    app:
+      shape: VM.Standard.E4.Flex
+      ocpus: 1
+      memory_gb: 8
+      public_ports: [22, 80, 443]

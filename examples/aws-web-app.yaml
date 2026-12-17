@@ -1,0 +1,39 @@
+# Real-world scenario: Classic 3-tier web application on AWS
+# Load balancer -> two web VMs -> PostgreSQL database + Redis cache + versioned S3 uploads bucket.
+# Copy to infra.yaml and run: ./run.sh plan
+
+project: webapp
+
+aws:
+  region: ap-south-1
+  buckets:
+    uploads:
+      versioning: true
+  databases:
+    appdb:
+      engine: postgres
+      size: db.t4g.micro
+      storage_gb: 20
+  caches:
+    sessions:
+      size: cache.t4g.micro
+  vms:
+    web1:
+      size: t3.micro
+      public_ports: [443]
+      connect:
+        buckets.uploads: true
+        databases.appdb: true
+        caches.sessions: true
+    web2:
+      size: t3.micro
+      public_ports: [443]
+      connect:
+        buckets.uploads: true
+        databases.appdb: true
+        caches.sessions: true
+  load_balancers:
+    public:
+      port: 80
+      target_port: 8080
+      vms: [web1, web2]

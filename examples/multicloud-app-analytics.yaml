@@ -1,0 +1,49 @@
+# Real-world scenario: Multi-cloud SaaS setup (AWS primary API + GCP analytics/ingest)
+# Demonstrates isolated stacks: run.sh provisions AWS and GCP independently from one YAML file.
+# Replace gcp.project_id before running ./run.sh plan.
+
+project: saasapp
+
+aws:
+  region: us-east-1
+  buckets:
+    media:
+      versioning: true
+  databases:
+    primary:
+      engine: postgres
+      size: db.t4g.micro
+      storage_gb: 20
+  secrets:
+    api_token: {}
+  containers:
+    api:
+      image: "public.ecr.aws/nginx/nginx:stable"
+      port: 8080
+      public: true
+      connect:
+        buckets.media: true
+        databases.primary: true
+        secrets.api_token: true
+
+gcp:
+  project_id: my-gcp-analytics-project
+  region: asia-south1
+  buckets:
+    warehouse_raw: {}
+  queues:
+    telemetry: {}
+  tables:
+    metrics: {}
+  secrets:
+    ingest_key: {}
+  containers:
+    collector:
+      image: "us-docker.pkg.dev/cloudrun/container/hello"
+      port: 8080
+      public: true
+      connect:
+        buckets.warehouse_raw: true
+        queues.telemetry: true
+        tables.metrics: true
+        secrets.ingest_key: true

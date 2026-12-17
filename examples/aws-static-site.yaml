@@ -1,0 +1,22 @@
+# Real-world scenario: Static website with CloudFront CDN and lightweight contact API on AWS
+# Copy to infra.yaml and run: ./run.sh plan
+
+project: docsportal
+
+aws:
+  region: us-east-1
+  static_sites:
+    web: {}
+  tables:
+    feedback:
+      hash_key: submission_id
+  functions:
+    contact:
+      source: functions/hello
+      handler: index.handler
+      runtime: python3.13
+      connect:
+        tables.feedback: true
+  apis:
+    contact:
+      function: contact
