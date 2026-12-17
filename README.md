@@ -49,8 +49,8 @@ A network is created automatically in every cloud.
 
 ### 2. Get the code
 ```bash
-git clone https://github.com/MrAkhilMalvi/multicloud-yaml-terraform.git
-cd multicloud-yaml-terraform
+git clone https://github.com/MrAkhilMalvi/yaml2cloud.git
+cd yaml2cloud
 ```
 
 ### 3. Log in
